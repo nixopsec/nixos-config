@@ -17,6 +17,10 @@
       url = "github:forge-sa/horizon-nixos";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    spicetify-nix = {
+      url = "github:Gerg-L/spicetify-nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     # Local checkout; after committing there, pick up changes with `nix flake update cybercalls`.
     cybercalls = {
       url = "git+file:///home/wardar/projects/CyberCalls";

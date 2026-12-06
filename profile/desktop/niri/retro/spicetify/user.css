@@ -1,0 +1,515 @@
+/*
+ * Phosphor: Spotify on the retro rice's CRT.
+ *
+ * Colours come from retro/palette.nix through spicetify's colour scheme
+ * (../../spicetify.nix): Spotify's usual --spice-* keys plus the raw ramp,
+ * --spice-{bg,panel,dim,mid,fg,hot,alert} and their --spice-rgb-* forms.
+ * theme.js adds the #phosphor filter that burns pictures into the tube.
+ */
+
+:root {
+  --phosphor-font: "Glass TTY VT220", monospace;
+  /* Bloom, like the shell's Glow.qml. */
+  --phosphor-glow: 0 0 6px rgba(var(--spice-rgb-fg), 0.55);
+  --phosphor-glow-hot: 0 0 8px rgba(var(--spice-rgb-fg), 0.8);
+  /* The CRT raster from Scanlines.qml: a dark line every third pixel. It only
+     goes over backgrounds, since the font draws its own scan rows. */
+  --phosphor-scanlines: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.3) 0 1px,
+    transparent 1px 3px
+  );
+  --phosphor-rule: rgba(var(--spice-rgb-fg), 0.45);
+  --phosphor-unlit: rgba(var(--spice-rgb-dim), 0.55);
+
+  --encore-body-font-stack: var(--phosphor-font) !important;
+  --encore-title-font-stack: var(--phosphor-font) !important;
+  --encore-variable-font-stack: var(--phosphor-font) !important;
+  --encore-bodyMono-font-stack: var(--phosphor-font) !important;
+  --fallback-fonts: monospace;
+}
+
+/* ---- the tube ----------------------------------------------------------- */
+
+/* Glass TTY is drawn on a 20px grid with one weight: multiples of 20 stay
+   crisp, and faked bold smears its scan rows. Hierarchy comes from colour. */
+.encore-layout-themes,
+.encore-small-devices-theme,
+.encore-medium-devices-theme,
+.encore-large-devices-theme {
+  --encore-text-size-smaller-3: 20px !important;
+  --encore-text-size-smaller-2: 20px !important;
+  --encore-text-size-smaller: 20px !important;
+  --encore-text-size-base: 20px !important;
+  --encore-text-size-large: 20px !important;
+  --encore-text-size-larger: 20px !important;
+  --encore-text-size-larger-2: 20px !important;
+  --encore-text-size-larger-3: 40px !important;
+  --encore-text-size-larger-4: 40px !important;
+  --encore-text-size-larger-5: 60px !important;
+}
+
+*,
+*::before,
+*::after {
+  font-family: var(--phosphor-font) !important;
+  font-weight: normal !important;
+  font-synthesis: none !important;
+  letter-spacing: normal !important;
+  border-radius: 0 !important;
+}
+
+body {
+  font-size: 20px;
+  text-shadow: var(--phosphor-glow);
+}
+
+/* Page titles shrink through 6, 4.5, 3, 2 and 1.5rem until they fit. Each
+   step snaps down onto the grid, so whatever fit still fits. */
+[style*="font-size: 6rem"] {
+  font-size: 80px !important;
+}
+
+[style*="font-size: 4.5rem"] {
+  font-size: 60px !important;
+}
+
+[style*="font-size: 3rem"] {
+  font-size: 40px !important;
+}
+
+[style*="font-size: 2rem"],
+[style*="font-size: 1.5rem"] {
+  font-size: 20px !important;
+}
+
+.main-globalNav-searchInputText {
+  font-size: 20px !important;
+}
+
+/* The explicit tag is a tiny reverse-video cell. */
+.x-explicit-label {
+  width: auto !important;
+  height: 20px !important;
+  min-width: 0 !important;
+  padding: 0 4px;
+  background: var(--spice-mid) !important;
+}
+
+.x-explicit-icon {
+  font-size: 20px !important;
+  line-height: 20px !important;
+  color: var(--spice-panel) !important;
+  text-shadow: none;
+}
+
+svg {
+  filter: drop-shadow(0 0 3px rgba(var(--spice-rgb-fg), 0.5));
+}
+
+::selection {
+  background: var(--spice-fg);
+  color: var(--spice-bg);
+  text-shadow: none;
+}
+
+img,
+video,
+canvas,
+[style*="background-image"][style*="url("] {
+  filter: url(#phosphor);
+}
+
+/* ---- palette ------------------------------------------------------------ */
+
+.encore-dark-theme,
+.encore-dark-theme .encore-base-set,
+.encore-dark-theme .encore-app-frame-set,
+.encore-dark-theme .encore-muted-accent-set,
+.encore-dark-theme .encore-over-media-set,
+.encore-dark-theme .encore-inverted-dark-set,
+.encore-dark-theme .encore-announcement-subdued-set,
+.encore-dark-theme .encore-positive-subdued-set,
+.encore-dark-theme .encore-warning-subdued-set,
+.encore-dark-theme .encore-negative-subdued-set {
+  --background-base: var(--spice-panel);
+  /* Opaque: sticky headers are painted with it. */
+  --background-highlight: var(--spice-highlight);
+  --background-press: rgba(var(--spice-rgb-fg), 0.16);
+  --background-elevated-base: var(--spice-panel);
+  --background-elevated-highlight: var(--spice-highlight-elevated);
+  --background-elevated-press: rgba(var(--spice-rgb-fg), 0.2);
+  --background-tinted-base: rgba(var(--spice-rgb-fg), 0.08);
+  --background-tinted-highlight: rgba(var(--spice-rgb-fg), 0.14);
+  --background-tinted-press: rgba(var(--spice-rgb-fg), 0.22);
+  --text-base: var(--spice-fg);
+  --text-subdued: var(--spice-mid);
+  --text-bright-accent: var(--spice-hot);
+  --text-negative: var(--spice-alert);
+  --text-warning: var(--spice-alert);
+  --text-positive: var(--spice-hot);
+  --text-announcement: var(--spice-hot);
+  --essential-base: var(--spice-fg);
+  --essential-subdued: var(--spice-dim);
+  --essential-bright-accent: var(--spice-hot);
+  --essential-negative: var(--spice-alert);
+  --essential-warning: var(--spice-alert);
+  --essential-positive: var(--spice-hot);
+  --essential-announcement: var(--spice-hot);
+  --decorative-base: var(--spice-fg);
+  --decorative-subdued: var(--spice-dim);
+  --parents-essential-base: var(--spice-fg);
+}
+
+/* Reverse video, like a lit Toggle.qml: accents, tooltips, primary buttons. */
+.encore-dark-theme .encore-bright-accent-set,
+.encore-dark-theme .encore-inverted-set,
+.encore-dark-theme .encore-inverted-light-set,
+.encore-dark-theme .encore-positive-set,
+.encore-dark-theme .encore-announcement-set,
+.encore-dark-theme .encore-warning-set,
+.encore-dark-theme .encore-negative-set {
+  --reverse: var(--spice-fg);
+  --background-base: var(--reverse);
+  --background-highlight: var(--spice-hot);
+  --background-press: var(--spice-mid);
+  --background-elevated-base: var(--reverse);
+  --background-elevated-highlight: var(--spice-hot);
+  --background-elevated-press: var(--spice-mid);
+  --background-tinted-base: var(--reverse);
+  --background-tinted-highlight: var(--spice-hot);
+  --background-tinted-press: var(--spice-mid);
+  --text-base: var(--spice-panel);
+  --text-subdued: var(--spice-panel);
+  --text-bright-accent: var(--spice-panel);
+  --text-negative: var(--spice-panel);
+  --text-warning: var(--spice-panel);
+  --text-positive: var(--spice-panel);
+  --text-announcement: var(--spice-panel);
+  --essential-base: var(--spice-panel);
+  --essential-subdued: var(--spice-panel);
+  --essential-bright-accent: var(--spice-panel);
+  --essential-negative: var(--spice-panel);
+  --essential-warning: var(--spice-panel);
+  --essential-positive: var(--spice-panel);
+  --essential-announcement: var(--spice-panel);
+  --decorative-base: var(--spice-panel);
+  --decorative-subdued: var(--spice-mid);
+  --parents-essential-base: var(--spice-panel);
+}
+
+.encore-dark-theme .encore-warning-set,
+.encore-dark-theme .encore-negative-set {
+  --reverse: var(--spice-alert);
+}
+
+/* Reverse-video glyphs are dark on a lit field: no bloom on them. */
+.encore-bright-accent-set,
+.encore-inverted-set,
+.encore-inverted-light-set {
+  text-shadow: none;
+}
+
+/* ---- frames ------------------------------------------------------------- */
+
+html,
+body,
+.Root__top-container {
+  background: var(--spice-bg) !important;
+}
+
+/* Panels are DOS windows (Frame.qml): a 2px rule with a faint one inside.
+   Like niri's borders, the one under the pointer lights up and glows. */
+.Root__nav-bar,
+.Root__main-view,
+.Root__right-sidebar-peekContent {
+  --frame: var(--spice-dim);
+  position: relative;
+  background: var(--phosphor-scanlines), var(--spice-panel) !important;
+  border: 2px solid var(--frame) !important;
+  transition: border-color 120ms, box-shadow 120ms;
+}
+
+.Root__nav-bar::after,
+.Root__main-view::after,
+.Root__right-sidebar-peekContent::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border: 1px solid var(--frame);
+  opacity: 0.45;
+  pointer-events: none;
+  z-index: 10;
+}
+
+.Root__nav-bar:hover,
+.Root__main-view:hover,
+.Root__right-sidebar-peekContent:hover {
+  --frame: var(--spice-fg);
+  box-shadow: 0 0 28px rgba(var(--spice-rgb-fg), 0.3);
+}
+
+/* The global nav is the shell's bar: panel with a double rule underneath. */
+.Root__globalNav {
+  background:
+    linear-gradient(var(--phosphor-rule), var(--phosphor-rule)) bottom 4px left 0 / 100% 1px no-repeat,
+    var(--phosphor-scanlines),
+    var(--spice-panel) !important;
+  border-bottom: 2px solid var(--spice-fg);
+}
+
+/* And the player bar is the same bar upside down. */
+.Root__now-playing-bar {
+  background:
+    linear-gradient(var(--phosphor-rule), var(--phosphor-rule)) top 2px left 0 / 100% 1px no-repeat,
+    var(--phosphor-scanlines),
+    var(--spice-panel) !important;
+  border-top: 2px solid var(--spice-fg);
+}
+
+/* The search box is a sunken terminal field. */
+.x-searchInput-searchInputInput {
+  background: var(--spice-bg) !important;
+  border: 1px solid var(--phosphor-rule) !important;
+  box-shadow: none !important;
+}
+
+.x-searchInput-searchInputInput:focus {
+  border-color: var(--spice-fg) !important;
+  box-shadow: 0 0 10px rgba(var(--spice-rgb-fg), 0.4) !important;
+}
+
+/* ---- now playing -------------------------------------------------------- */
+
+.main-trackInfo-name,
+.main-trackInfo-name a {
+  color: var(--spice-hot) !important;
+  text-shadow: var(--phosphor-glow-hot);
+}
+
+.main-trackInfo-artists,
+.main-trackInfo-artists a {
+  color: var(--spice-fg) !important;
+  text-transform: uppercase;
+}
+
+/* The sidebar's title is double height, like the shell's music screen. */
+.NowPlayingView [data-encore-id="text"].main-trackInfo-name {
+  font-size: 40px !important;
+  line-height: 48px !important;
+}
+
+[data-testid="playback-position"] {
+  color: var(--spice-hot) !important;
+}
+
+[data-testid="playback-duration"] {
+  color: var(--spice-mid) !important;
+}
+
+/* Progress and volume are segmented LED meters (Meter.qml). */
+.playback-progressbar-container .x-progressBar-progressBarBg,
+.volume-bar__slider-container .x-progressBar-progressBarBg {
+  --bg-color: var(--phosphor-unlit) !important;
+  --fg-color: var(--spice-fg) !important;
+  height: 14px !important;
+  -webkit-mask-image: repeating-linear-gradient(to right, #000 0 8px, transparent 8px 10px);
+}
+
+.volume-bar__slider-container .x-progressBar-progressBarBg {
+  -webkit-mask-image: repeating-linear-gradient(to right, #000 0 6px, transparent 6px 8px);
+}
+
+.x-progressBar-fillColor,
+.x-progressBar-progressFillColor {
+  background-color: var(--spice-fg) !important;
+}
+
+.progress-bar__slider {
+  display: none !important;
+}
+
+/* ---- pages -------------------------------------------------------------- */
+
+/* Spotify tints page headers with colours lifted from the cover art; a
+   monochrome tube has none to give. */
+[style*="--background-base"] {
+  --background-base: var(--spice-panel) !important;
+  --background-highlight: var(--spice-highlight) !important;
+  --background-press: rgba(var(--spice-rgb-fg), 0.16) !important;
+  --background-base-min-contrast: var(--spice-panel) !important;
+}
+
+/* Genre tiles and placeholders paint themselves with inline colours. */
+.Root__main-view [style*="background-color: rgb"] {
+  background-color: var(--spice-panel) !important;
+  box-shadow: inset 0 0 0 1px rgba(var(--spice-rgb-fg), 0.35);
+}
+
+.Root__main-view a:hover [style*="background-color: rgb"],
+.Root__main-view [style*="background-color: rgb"]:hover {
+  box-shadow: inset 0 0 0 1px var(--spice-fg), 0 0 12px rgba(var(--spice-rgb-fg), 0.3);
+}
+
+.Root__main-view :is(
+  .main-entityHeader-backgroundColor,
+  [class*="actionBarBackground-background"],
+  .main-home-homeHeader,
+  .main-entityHeader-overlay
+) {
+  background: none !important;
+  box-shadow: none !important;
+}
+
+/* The sticky header that fades in on scroll is another bar. */
+.main-topBar-background {
+  background:
+    linear-gradient(var(--phosphor-rule), var(--phosphor-rule)) bottom 4px left 0 / 100% 1px no-repeat,
+    var(--phosphor-scanlines),
+    var(--spice-panel) !important;
+  border-bottom: 2px solid var(--spice-fg);
+}
+
+/* A selected track is lit in reverse video. */
+[aria-selected="true"] > .main-trackList-trackListRow,
+[aria-selected="true"] > .main-trackList-trackListRow:hover {
+  --text-base: var(--spice-panel);
+  --text-subdued: var(--spice-panel);
+  --text-bright-accent: var(--spice-panel);
+  --essential-base: var(--spice-panel);
+  --essential-subdued: var(--spice-panel);
+  --essential-bright-accent: var(--spice-panel);
+  background: var(--spice-fg) !important;
+  color: var(--spice-panel) !important;
+  text-shadow: none;
+}
+
+[aria-selected="true"] > .main-trackList-trackListRow :is(a, span, div, button) {
+  color: var(--spice-panel) !important;
+}
+
+[aria-selected="true"] > .main-trackList-trackListRow svg {
+  fill: var(--spice-panel) !important;
+  filter: none;
+}
+
+/* Section titles sit in brackets like a Frame title. */
+.main-shelf-title {
+  text-transform: uppercase;
+}
+
+.main-shelf-title a::before {
+  content: "[ ";
+}
+
+.main-shelf-title a::after {
+  content: " ]";
+}
+
+/* Cards and shortcuts are unlit until pointed at, like an occupied
+   workspace in the bar. */
+[data-encore-id="card"],
+.view-homeShortcutsGrid-shortcut {
+  background: transparent !important;
+  outline: 1px solid transparent;
+  outline-offset: -1px;
+}
+
+[data-encore-id="card"]:hover,
+.view-homeShortcutsGrid-shortcut:hover {
+  background: rgba(var(--spice-rgb-fg), 0.06) !important;
+  outline-color: rgba(var(--spice-rgb-fg), 0.5);
+}
+
+.view-homeShortcutsGrid-shortcut {
+  outline-color: rgba(var(--spice-rgb-dim), 0.8);
+}
+
+/* Chips are Toggle.qml: outlined, lit when on. */
+[data-encore-id="chip"] {
+  background: transparent !important;
+  border: 1px solid var(--spice-fg) !important;
+  color: var(--spice-fg) !important;
+  text-transform: uppercase;
+}
+
+[data-encore-id="chip"][aria-checked="true"],
+[data-encore-id="chip"][class*="selected"] {
+  background: var(--spice-fg) !important;
+  color: var(--spice-panel) !important;
+  text-shadow: none;
+}
+
+/* Lyrics run like the shell's music screen: the line being sung is hot,
+   the ones behind it mid, the ones ahead dim. */
+.lyrics-lyrics-container {
+  --lyrics-color-active: var(--spice-hot) !important;
+  --lyrics-color-passed: var(--spice-mid) !important;
+  --lyrics-color-inactive: var(--spice-dim) !important;
+  --lyrics-color-messaging: var(--spice-mid) !important;
+  --lyrics-color-background: var(--spice-panel) !important;
+}
+
+.lyrics-lyrics-background {
+  background: var(--phosphor-scanlines), var(--spice-panel) !important;
+}
+
+.lyrics-lyricsContent-active {
+  text-shadow: var(--phosphor-glow-hot);
+}
+
+/* ---- scrollbars, menus -------------------------------------------------- */
+
+.os-scrollbar-handle {
+  background: rgba(var(--spice-rgb-fg), 0.35) !important;
+}
+
+.os-scrollbar-handle:hover,
+.os-scrollbar-handle.active {
+  background: var(--spice-fg) !important;
+}
+
+.main-contextMenu-menu {
+  background: var(--spice-panel) !important;
+  border: 2px solid var(--spice-fg);
+  box-shadow: 0 0 28px rgba(var(--spice-rgb-fg), 0.3) !important;
+}
+
+/* DOS menus highlight in reverse video. */
+.main-contextMenu-menuItemButton:hover,
+.main-contextMenu-menuItemButton:focus {
+  background: var(--spice-fg) !important;
+  color: var(--spice-panel) !important;
+  text-shadow: none;
+}
+
+.main-contextMenu-menuItemButton:hover * {
+  color: var(--spice-panel) !important;
+  fill: var(--spice-panel) !important;
+}
+
+/* ---- cursor ------------------------------------------------------------- */
+
+/* The bar's blinking block (Cursor.qml), after the playing track. */
+@keyframes phosphor-blink {
+  0%,
+  49.99% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+.main-nowPlayingWidget-nowPlaying [data-encore-id="text"].main-trackInfo-name::after {
+  content: "";
+  display: inline-block;
+  width: 10px;
+  height: 18px;
+  margin-left: 8px;
+  vertical-align: text-bottom;
+  background: var(--spice-fg);
+  box-shadow: var(--phosphor-glow);
+  animation: phosphor-blink 1.06s infinite;
+}

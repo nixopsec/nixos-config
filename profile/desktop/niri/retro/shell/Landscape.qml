@@ -10,6 +10,9 @@ Canvas {
     property int seed: 1986
     // Height of the horizon, as a fraction of the screen.
     property real horizon: 0.64
+    // The sun and the mountains. Without them it is an empty stage: sky,
+    // stars and the grid floor (the music screen puts its spectrum there).
+    property bool scenery: true
 
     enabled: false
 
@@ -102,7 +105,7 @@ Canvas {
             const y = Math.round(Math.pow(rand(), 1.4) * (hy - 30));
             const a = 0.25 + 0.65 * rand() * rand();
             const bright = rand() < 0.06;
-            if (Math.hypot(x - cx, y - cy) < r + 30)
+            if (scenery && Math.hypot(x - cx, y - cy) < r + 30)
                 continue;
             if (bright) {
                 ctx.fillStyle = Theme.alpha(Theme.hot, 0.3);
@@ -118,38 +121,40 @@ Canvas {
         }
 
         // Halo around the sun.
-        const halo = ctx.createRadialGradient(cx, cy, r * 0.8, cx, cy, r * 2.4);
-        halo.addColorStop(0, Theme.alpha(Theme.fg, 0.16));
-        halo.addColorStop(1, Theme.alpha(Theme.fg, 0));
-        ctx.fillStyle = halo;
-        ctx.fillRect(0, 0, w, hy);
+        if (scenery) {
+            const halo = ctx.createRadialGradient(cx, cy, r * 0.8, cx, cy, r * 2.4);
+            halo.addColorStop(0, Theme.alpha(Theme.fg, 0.16));
+            halo.addColorStop(1, Theme.alpha(Theme.fg, 0));
+            ctx.fillStyle = halo;
+            ctx.fillRect(0, 0, w, hy);
 
-        // The sun: solid on top, then slats that widen as it sinks.
-        ctx.save();
-        ctx.beginPath();
-        ctx.arc(cx, cy, r, 0, 2 * Math.PI);
-        ctx.closePath();
-        ctx.clip();
-        const sun = ctx.createLinearGradient(0, cy - r, 0, hy);
-        sun.addColorStop(0, Theme.alpha(Theme.hot, 0.95));
-        sun.addColorStop(0.5, Theme.alpha(Theme.fg, 0.9));
-        sun.addColorStop(1, Theme.alpha(Theme.mid, 0.8));
-        ctx.fillStyle = sun;
-        let y = Math.round(cy - r * 0.6);
-        ctx.fillRect(cx - r, cy - r, 2 * r, y - (cy - r));
-        let gap = 2;
-        let band = r * 0.1;
-        while (true) {
-            y += Math.round(gap);
-            if (y >= hy)
-                break;
-            const b = Math.min(Math.max(2, Math.round(band)), hy - y);
-            ctx.fillRect(cx - r, y, 2 * r, b);
-            y += b;
-            gap *= 1.35;
-            band *= 0.8;
+            // The sun: solid on top, then slats that widen as it sinks.
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(cx, cy, r, 0, 2 * Math.PI);
+            ctx.closePath();
+            ctx.clip();
+            const sun = ctx.createLinearGradient(0, cy - r, 0, hy);
+            sun.addColorStop(0, Theme.alpha(Theme.hot, 0.95));
+            sun.addColorStop(0.5, Theme.alpha(Theme.fg, 0.9));
+            sun.addColorStop(1, Theme.alpha(Theme.mid, 0.8));
+            ctx.fillStyle = sun;
+            let y = Math.round(cy - r * 0.6);
+            ctx.fillRect(cx - r, cy - r, 2 * r, y - (cy - r));
+            let gap = 2;
+            let band = r * 0.1;
+            while (true) {
+                y += Math.round(gap);
+                if (y >= hy)
+                    break;
+                const b = Math.min(Math.max(2, Math.round(band)), hy - y);
+                ctx.fillRect(cx - r, y, 2 * r, b);
+                y += b;
+                gap *= 1.35;
+                band *= 0.8;
+            }
+            ctx.restore();
         }
-        ctx.restore();
 
         // Floor: a faint glow along the ground, then the grid.
         const floor = ctx.createLinearGradient(0, hy, 0, h);
@@ -192,8 +197,27 @@ Canvas {
             ctx.fillRect(0, ly, w, 1);
         }
 
-        // Two mountain ranges, the far one dimmer. The near one gets creases
-        // from each peak down to the ground on both faces for the wireframe look.
+        if (scenery)
+            drawMountains(ctx, rand, w, h, hy);
+
+        // The horizon itself, overdriven.
+        ctx.fillStyle = Theme.alpha(Theme.fg, 0.18);
+        ctx.fillRect(0, hy - 2, w, 5);
+        ctx.fillStyle = Theme.alpha(Theme.hot, 0.85);
+        ctx.fillRect(0, hy, w, 1);
+
+        // The tube is darker at the edges.
+        const vignette = ctx.createRadialGradient(cx, h / 2, 0, cx, h / 2, Math.hypot(w, h) / 2);
+        vignette.addColorStop(0, Qt.rgba(0, 0, 0, 0));
+        vignette.addColorStop(0.6, Qt.rgba(0, 0, 0, 0));
+        vignette.addColorStop(1, Qt.rgba(0, 0, 0, 0.6));
+        ctx.fillStyle = vignette;
+        ctx.fillRect(0, 0, w, h);
+    }
+
+    // Two mountain ranges, the far one dimmer. The near one gets creases
+    // from each peak down to the ground on both faces for the wireframe look.
+    function drawMountains(ctx, rand, w, h, hy) {
         const far = ridge(rand, w, hy, w / 28, h * 0.12, 0.2);
         drawRidge(ctx, far, hy, Theme.alpha(Theme.mid, 0.75));
         const near = ridge(rand, w, hy, w / 15, h * 0.2, 0.04);
@@ -212,20 +236,6 @@ Canvas {
             ctx.lineTo(p.x + span * (0.05 + 0.2 * rand()), hy);
         }
         ctx.stroke();
-
-        // The horizon itself, overdriven.
-        ctx.fillStyle = Theme.alpha(Theme.fg, 0.18);
-        ctx.fillRect(0, hy - 2, w, 5);
-        ctx.fillStyle = Theme.alpha(Theme.hot, 0.85);
-        ctx.fillRect(0, hy, w, 1);
-
-        // The tube is darker at the edges.
-        const vignette = ctx.createRadialGradient(cx, h / 2, 0, cx, h / 2, Math.hypot(w, h) / 2);
-        vignette.addColorStop(0, Qt.rgba(0, 0, 0, 0));
-        vignette.addColorStop(0.6, Qt.rgba(0, 0, 0, 0));
-        vignette.addColorStop(1, Qt.rgba(0, 0, 0, 0.6));
-        ctx.fillStyle = vignette;
-        ctx.fillRect(0, 0, w, h);
     }
 
     onWidthChanged: requestPaint()
