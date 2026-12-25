@@ -203,6 +203,8 @@
     # From nixpkgs rather than the ayugram flake: same version, but prebuilt in the binary cache.
     pkgs.ayugram-desktop
     inputs.helium.packages.${pkgs.system}.default
+    # Claude Cage, built from source without FHS; see pkgs/claude-cage/README.md.
+    (pkgs.callPackage ./pkgs/claude-cage { })
   ];
 
   # Some programs need SUID wrappers, can be configured further or are

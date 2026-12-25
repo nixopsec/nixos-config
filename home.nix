@@ -59,5 +59,8 @@
     renpy
     cargo
     opencode
+    zed-editor
+    ollama
+    llama-cpp
   ];
 }
