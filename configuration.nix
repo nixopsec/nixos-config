@@ -102,10 +102,10 @@
     pulse.enable = true;
   };
   programs.horizon.enable = true;
-  #  programs.steam.enable = true;
-  #hardware.steam-hardware.enable = true;
-  #programs.steam.protontricks.enable = true;
-  #services.tailscale.enable = true;
+  programs.steam.enable = true;
+  hardware.steam-hardware.enable = true;
+  programs.steam.protontricks.enable = true;
+  services.tailscale.enable = true;
   systemd.services.battery-charge-limit = {
     description = "Set battery charge limit";
     wantedBy = [ "multi-user.target" ];
@@ -186,6 +186,7 @@
   # List packages installed in system profile. To search, run:
   # $ nix search wget
   environment.systemPackages = [
+    pkgs.vim
     pkgs.neovim
     pkgs.vimPlugins.LazyVim
     pkgs.brightnessctl
@@ -195,9 +196,15 @@
     pkgs.zip
     pkgs.oniux
     pkgs.nwg-displays
+    pkgs.javaPackages.compiler.temurin-bin.jdk-21
+    pkgs.javaPackages.compiler.temurin-bin.jdk-25
+    pkgs.vscodium
     pkgs.usbutils
+    # From nixpkgs rather than the ayugram flake: same version, but prebuilt in the binary cache.
     pkgs.ayugram-desktop
     inputs.helium.packages.${pkgs.system}.default
+    # Claude Cage, built from source without FHS; see pkgs/claude-cage/README.md.
+    (pkgs.callPackage ./pkgs/claude-cage { })
   ];
 
   # Some programs need SUID wrappers, can be configured further or are
