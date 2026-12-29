@@ -33,11 +33,19 @@ let
     trouble-nvim
     ts-comments-nvim
     which-key-nvim
-    { name = "catppuccin"; path = catppuccin-nvim; }
+    vim-wakatime
+    {
+      name = "catppuccin";
+      path = catppuccin-nvim;
+    }
   ];
-  mkEntryFromDrv = drv:
+  mkEntryFromDrv =
+    drv:
     if lib.isDerivation drv then
-      { name = lib.getName drv; path = drv; }
+      {
+        name = lib.getName drv;
+        path = drv;
+      }
     else
       drv;
   lazyPath = pkgs.linkFarm "lazy-plugins" (map mkEntryFromDrv plugins);
@@ -46,10 +54,12 @@ let
   # so point it at a store dir with every grammar and all queries
   # (the full queries dir also covers inherited ones like ecma/jsx/html_tags).
   treesitterDir = pkgs.linkFarm "nvim-treesitter-grammars" {
-    parser = "${pkgs.symlinkJoin {
-      name = "nvim-treesitter-parsers";
-      paths = pkgs.vimPlugins.nvim-treesitter.withAllGrammars.dependencies;
-    }}/parser";
+    parser = "${
+      pkgs.symlinkJoin {
+        name = "nvim-treesitter-parsers";
+        paths = pkgs.vimPlugins.nvim-treesitter.withAllGrammars.dependencies;
+      }
+    }/parser";
     queries = "${pkgs.vimPlugins.nvim-treesitter}/runtime/queries";
   };
 in
@@ -92,6 +102,14 @@ in
           -- mason binaries don't run on NixOS, use programs.neovim.extraPackages instead
           { "mason-org/mason.nvim", enabled = false },
           { "mason-org/mason-lspconfig.nvim", enabled = false },
+          -- use the nix wakatime-cli instead of letting the plugin download one into ~/.wakatime
+          {
+            "wakatime/vim-wakatime",
+            lazy = false,
+            init = function()
+              vim.g.wakatime_CLIPath = "${lib.getExe pkgs.wakatime-cli}"
+            end,
+          },
           -- import/override with your plugins
           { import = "plugins" },
           -- parsers come from the nix store; keep this last so nothing tries to install more

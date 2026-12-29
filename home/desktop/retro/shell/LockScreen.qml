@@ -4,19 +4,45 @@ import Quickshell.Io
 import Quickshell.Wayland
 import Quickshell.Services.Pam
 
-// Session lock: a login terminal checked against PAM.
+// Session lock: a login terminal checked against PAM, by password or fingerprint.
 Scope {
     id: root
 
     property string password: ""
     property string status: "" // "", "checking", "denied"
     property int attempts: 0
+    property string finger: "" // "" (not running), "ready", "offline"
+    property real fingerStarted: 0
 
     function submit() {
         if (password === "" || pam.active)
             return;
         status = "checking";
         pam.start();
+    }
+
+    function unlock() {
+        pam.abort();
+        stopFinger();
+        password = "";
+        status = "";
+        attempts = 0;
+        Session.locked = false;
+    }
+
+    function startFinger() {
+        fingerRetry.stop();
+        fingerStarted = Date.now();
+        finger = "ready";
+        fingerPam.start();
+    }
+
+    // Aborting ends the PAM subprocess, which frees the reader for sudo and the rest.
+    function stopFinger() {
+        fingerRetry.stop();
+        fingerMiss.stop();
+        fingerPam.abort();
+        finger = "";
     }
 
     IpcHandler {
@@ -30,21 +56,73 @@ Scope {
     PamContext {
         id: pam
 
-        config: "login"
+        config: "retro-lock" // password only, see nixos/fingerprint.nix
         onPamMessage: {
             if (pam.responseRequired)
                 pam.respond(root.password);
         }
         onCompleted: result => {
-            root.password = "";
             if (result === PamResult.Success) {
-                root.status = "";
-                root.attempts = 0;
-                Session.locked = false;
+                root.unlock();
             } else {
+                root.password = "";
                 root.status = "denied";
                 root.attempts++;
             }
+        }
+    }
+
+    // The reader, alongside the password: a PAM service with only pam_fprintd,
+    // which gives up after three misses or 30s, so it's restarted for as long
+    // as the screen stays locked.
+    PamContext {
+        id: fingerPam
+
+        config: "retro-lock-finger"
+        onPamMessage: {
+            if (fingerPam.messageIsError)
+                fingerMiss.restart();
+        }
+        onCompleted: result => {
+            if (result === PamResult.Success) {
+                root.unlock();
+                return;
+            }
+            if (!Session.locked)
+                return;
+            // Failing straight away (no reader, nothing enrolled, fprintd down)
+            // means it can't work right now: check back later instead of spinning.
+            const quick = Date.now() - root.fingerStarted < 2000;
+            root.finger = quick ? "offline" : "ready";
+            fingerRetry.interval = quick ? 5000 : 500;
+            fingerRetry.restart();
+        }
+    }
+
+    Timer {
+        id: fingerRetry
+
+        onTriggered: {
+            if (Session.locked)
+                root.startFinger();
+        }
+    }
+
+    // Keeps NO MATCH up for a moment; pam_fprintd asks for the next touch right away.
+    Timer {
+        id: fingerMiss
+
+        interval: 2000
+    }
+
+    Connections {
+        target: Session
+
+        function onLockedChanged() {
+            if (Session.locked)
+                root.startFinger();
+            else
+                root.stopFinger();
         }
     }
 
@@ -126,6 +204,13 @@ Scope {
                                 anchors.verticalCenter: parent.verticalCenter
                                 active: root.status !== "checking"
                             }
+                        }
+
+                        RText {
+                            visible: root.finger !== ""
+                            text: "FINGER:   " + (fingerMiss.running ? "NO MATCH" : root.finger === "offline" ? "OFFLINE" : "TOUCH SENSOR")
+                            color: fingerMiss.running ? Theme.alert : root.finger === "offline" ? Theme.mid : Theme.fg
+                            opacity: fingerMiss.running && !Theme.blink ? 0.3 : 1
                         }
 
                         Item {

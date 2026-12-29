@@ -15,6 +15,6 @@ in
       hidePodcasts
       shuffle # shuffle+ (special characters are sanitized out of extension names)
     ];
-    # The theme comes from the retro rice: profile/desktop/niri/spicetify.nix.
+    # The theme comes from the retro rice: home/desktop/spicetify.nix.
   };
 }

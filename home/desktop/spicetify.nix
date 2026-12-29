@@ -19,7 +19,7 @@ in
 {
   # Spotify on the tube. The theme lives in retro/spicetify; its colours come
   # from the same palette as the rest of the rice, so switching retro.phosphor
-  # re-burns Spotify too. Extensions are picked in modules/programs/spicetify.nix.
+  # re-burns Spotify too. Extensions are picked in home/programs/spicetify.nix.
   programs.spicetify = {
     theme = {
       name = "phosphor";

@@ -1,5 +1,5 @@
 -- Phosphor, the retro rice's colorscheme. colors/phosphor.lua is generated from the
--- desktop palette by profile/desktop/niri/nvim.nix; without it LazyVim falls back to habamax.
+-- desktop palette by home/desktop/nvim.nix; without it LazyVim falls back to habamax.
 return {
   { "LazyVim/LazyVim", opts = { colorscheme = "phosphor" } },
 

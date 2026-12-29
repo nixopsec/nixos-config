@@ -1,0 +1,21 @@
+--- a/libfprint/drivers/focaltech_moc/focaltech_moc.c	2026-12-29 17:54:21.149671868 +0500
++++ b/libfprint/drivers/focaltech_moc/focaltech_moc.c	2026-12-29 17:54:22.574911998 +0500
+@@ -807,10 +807,16 @@
+         }
+       else
+         {
+-          fpi_device_identify_report (FP_DEVICE (self), NULL, NULL, error);
++          /* A bad capture (partial touch, off centre...) is a retry. Report it
++           * through identify_report and finish the action once: failing the
++           * SSM as well completed it a second time, which aborted whatever
++           * action came next (e.g. the enroll fprintd starts after its
++           * duplicate check) with a general error. */
++          fpi_device_identify_report (FP_DEVICE (self), NULL, NULL,
++                                      fpi_device_retry_new (FP_DEVICE_RETRY_GENERAL));
+           fpi_device_identify_complete (FP_DEVICE (self), NULL);
+ 
+-          fpi_ssm_mark_failed (self->task_ssm, fpi_device_retry_new (FP_DEVICE_RETRY_GENERAL));
++          fpi_ssm_mark_completed (self->task_ssm);
+         }
+     }
+ }
